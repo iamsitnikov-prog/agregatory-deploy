@@ -128,7 +128,7 @@ $res = yk_request($cfg, 'POST', 'payments', [
 $url = $res['body']['confirmation']['confirmation_url'] ?? '';
 if ($res['code'] !== 200 || $url === '') {
     error_log('PAY CREATE FAILED ' . $res['code'] . ' ' . json_encode($res['body'], JSON_UNESCAPED_UNICODE));
-    pay_reply(502, ['error' => 'Не удалось создать платёж. Попробуйте ещё раз или позвоните: +7 931 002-82-22']);
+    pay_reply(502, ['error' => 'Не удалось создать платёж. Попробуйте ещё раз или позвоните: +7 925 006-86-48']);
 }
 
 $order['payment_id'] = (string)$res['body']['id'];
