@@ -1,0 +1,48 @@
+name: Отправка страниц в Яндекс на переобход (без Claude)
+
+# С 22.12.2026. Раз в день (около 9:07 МСК, будит хостинг api/tick.php) отправляет в Вебмастер
+# новые и изменённые страницы и те, которых нет в поиске Яндекса. Раньше это делала задача Claude
+# через браузер на маке и молча встала 21.11. Состояние и журнал: ветка seo-log.
+# Если задача не отработала, об этом напишет «Сторож задач» (jobs-watch.yml).
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "Только показать, что отправил бы"
+        type: boolean
+        default: false
+  schedule:
+    - cron: '47 7 * * *'   # запасной запуск
+
+permissions:
+  contents: write
+
+concurrency:
+  group: seo-log
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Беру состояние из ветки seo-log
+        run: |
+          if git ls-remote --exit-code --heads origin seo-log >/dev/null; then
+            git fetch -q --depth 1 origin seo-log && git worktree add -q --detach log FETCH_HEAD
+          else
+            git worktree add -q --detach log && git -C log checkout -q --orphan seo-log && git -C log rm -rqf .
+          fi
+      - name: Отправляю
+        env:
+          YANDEX_TOKEN: ${{ secrets.YANDEX_TOKEN }}
+          DRY: ${{ inputs.dry && '--dry' || '' }}
+        run: python3 scripts/reindex.py log $DRY
+      - name: Сохраняю журнал
+        if: ${{ !cancelled() && !inputs.dry }}
+        run: |
+          cd log
+          git config user.name "seo-log"; git config user.email "seo-log@users.noreply.github.com"
+          git add -A; git diff --cached --quiet || { git commit -qm "Переобход в Яндексе $(date -u +%F)"; git push -q origin HEAD:refs/heads/seo-log; }
