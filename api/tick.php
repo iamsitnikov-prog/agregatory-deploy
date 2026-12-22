@@ -104,6 +104,8 @@ $due = function ($name, $after, $onlyDow = 0) use ($state, $today, $hm, $dow) {
 $run('monitor', 'monitor.yml');
 // Приём нажатий кнопок бота заявок (с 12.11.2026): держим запущенным, лишний запуск просто встанет в очередь
 $run('monitor', 'tg-poll.yml');
+// Караул слияний (с 22.12.2026): запускает выкладку сразу после правки кода сайта, тоже держим запущенным
+$run('monitor', 'deploy-watch.yml');
 if ($due('sitebackup', 400)) $run('sitebackup', 'site-backup.yml');
 if ($due('leadq', 500)) $run('leadq', 'lead-queries.yml');
 if ($due('deploy', 600)) $run('deploy', 'deploy.yml');

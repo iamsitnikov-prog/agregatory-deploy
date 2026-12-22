@@ -1,0 +1,32 @@
+name: Караул слияний (выкладка сразу после правки)
+
+# С 22.12.2026, по решению Юрия. Каждые 30 секунд смотрит main сайта (food-delivery-site-10)
+# и при новом коммите сразу запускает выкладку (deploy.yml). Работает почти 6 часов, новый запуск
+# держит в очереди будильник хостинга (api/tick.php) раз в 30 минут; расписание ниже запасное.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */3 * * *'
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: deploy-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - name: Слежу за слияниями
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/deploy-watch.py
+      - name: Не даём GitHub выключить расписание
+        if: always()
+        uses: liskin/gh-workflow-keepalive@v1

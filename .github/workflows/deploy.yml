@@ -14,8 +14,14 @@ name: Выкладка agregatory.pro на reg.ru
 #                проверка пойдёт прямо на reg.ru, минуя старый сервер.
 #                После переключения DNS переменную удалить.
 
+# С 22.12.2026 выкладка начинается сразу после слияния: код сайта караулит deploy-watch.yml,
+# правки этого репозитория ловит push ниже. Расписание осталось страховкой.
+
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['api/**', 'htaccess', 'check.sh', 'scripts/pagestate.py', 'scripts/site-news.py', '.github/workflows/deploy.yml']
   schedule:
     - cron: '*/30 * * * *'
 
@@ -191,6 +197,7 @@ jobs:
           test "$pages" -gt 200 || { echo "Мало страниц ($pages) — пререндер отвалился, выкладку отменяю"; exit 1; }
 
       - name: Выкладываем на reg.ru
+        id: ftp
         if: steps.last.outputs.cache-hit != 'true' || github.event_name != 'schedule'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -267,6 +274,23 @@ jobs:
         with:
           path: .deployed
           key: deployed-${{ steps.ver.outputs.key }}
+
+      - name: Сообщаем Юрию, если выкладка не удалась
+        # Отменённые в очереди запуски сюда не доходят: их заменяет более новый.
+        if: failure() || cancelled()
+        env:
+          BOT: ${{ secrets.CLAUDE_BOT_TOKEN }}
+          FTP: ${{ steps.ftp.outcome }}
+        run: |
+          case "$FTP" in
+            success) what="Новая версия легла на сайт, но проверка после выкладки нашла ошибку." ;;
+            failure|cancelled) what="Сбой случился во время загрузки на хостинг: часть страниц могла обновиться, часть осталась прежней." ;;
+            *) what="Живой сайт не тронут, на нём работает прежняя версия." ;;
+          esac
+          last=$(git -C site log -1 --format=%s 2>/dev/null | cut -c1-150 || true)
+          text="⚠️ Выкладка agregatory.pro не удалась. $what Последняя правка: «$last». Перешлите это Claude в проект «САЙТ». Подробности: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          r=$(curl -sS -m 30 "https://api.telegram.org/bot${BOT}/sendMessage" --data-urlencode chat_id=979925834 --data-urlencode disable_web_page_preview=true --data-urlencode "text=$text")
+          echo "$r" | grep -q '"ok":true' && echo "::notice::Юрию отправлено" || echo "::warning::Telegram не принял: $r"
 
       - name: Не даём GitHub выключить расписание
         if: always()
