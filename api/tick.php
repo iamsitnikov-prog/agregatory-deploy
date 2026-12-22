@@ -12,6 +12,9 @@
 //   раз в день после 8:10 МСК   проверка резервной копии (backup-check.yml)
 //   раз в день после 8:20 МСК   утренний отчёт в рабочую группу (morning-report.yml)
 //   в субботу после 9:45 МСК    выгрузка заявок (report.yml)
+//   раз в день после 9:00 МСК   отправка страниц в Яндекс на переобход (reindex.yml)
+//   в понедельник после 10:00   позиции в Яндексе за неделю (positions.yml)
+//   раз в день после 12:30 МСК  сторож задач: пишет Юрию, если задача молчит (jobs-watch.yml)
 //
 // Ключ GitHub лежит только в config.php на хостинге (секрет GH_DISPATCH_TOKEN).
 // Вызов: из cron командой php, либо по адресу с ключом k (sha256 токена бота + 'tick').
@@ -107,6 +110,9 @@ if ($due('deploy', 600)) $run('deploy', 'deploy.yml');
 if ($due('backup', 810)) $run('backup', 'backup-check.yml');
 if ($due('morning', 820)) $run('morning', 'morning-report.yml', ['test' => 'false']);
 if ($due('leads', 945, 6)) $run('leads', 'report.yml');
+if ($due('reindex', 900)) $run('reindex', 'reindex.yml');
+if ($due('positions', 1000, 1)) $run('positions', 'positions.yml', ['send' => 'true']);
+if ($due('jobswatch', 1230)) $run('jobswatch', 'jobs-watch.yml');
 
 file_put_contents($stateFile, json_encode($state, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
 file_put_contents($dir . '/tick.log', implode("\n", $log) . "\n", FILE_APPEND);

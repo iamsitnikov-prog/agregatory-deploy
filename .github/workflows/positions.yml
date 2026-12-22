@@ -1,0 +1,54 @@
+name: Позиции в Яндексе раз в неделю (без Claude)
+
+# С 22.12.2026. По понедельникам около 10:07 МСК (будит хостинг api/tick.php) сравнивает места
+# по всем запросам из Вебмастера за неделю с прошлой неделей и шлёт короткую сводку Юрию в личку
+# от @Claudesitnikov_bot. Таблицы: ветка seo-log. Только чтение, на сайте ничего не меняет.
+
+on:
+  workflow_dispatch:
+    inputs:
+      send:
+        description: "Отправить сводку Юрию"
+        type: boolean
+        default: true
+  schedule:
+    - cron: '27 9 * * 1'   # запасной запуск
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: seo-log
+  cancel-in-progress: false
+
+jobs:
+  positions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Беру журнал из ветки seo-log
+        run: git fetch -q --depth 1 origin seo-log && git worktree add -q --detach log FETCH_HEAD
+      - name: Уже отправляли сегодня?
+        id: dup
+        if: github.event_name == 'schedule'
+        run: '[ ! -f "log/positions-$(TZ=Europe/Moscow date +%F).csv" ] || echo "skip=1" >> "$GITHUB_OUTPUT"'
+      - name: Считаю позиции
+        if: steps.dup.outputs.skip != '1'
+        env:
+          YANDEX_TOKEN: ${{ secrets.YANDEX_TOKEN }}
+        run: python3 scripts/positions.py log msg.txt
+      - name: Сохраняю таблицы
+        if: steps.dup.outputs.skip != '1'
+        run: |
+          cd log
+          git config user.name "seo-log"; git config user.email "seo-log@users.noreply.github.com"
+          git add -A; git diff --cached --quiet || { git commit -qm "Позиции $(date -u +%F)"; git push -q origin HEAD:refs/heads/seo-log; }
+      - name: Сводка Юрию
+        if: steps.dup.outputs.skip != '1' && (github.event_name == 'schedule' || inputs.send)
+        env:
+          BOT: ${{ secrets.CLAUDE_BOT_TOKEN }}
+        run: |
+          r=$(curl -sS -m 30 "https://api.telegram.org/bot${BOT}/sendMessage" --data-urlencode chat_id=979925834 --data-urlencode "text@msg.txt")
+          echo "$r" | grep -q '"ok":true' || { echo "::error::Telegram не принял: $r"; exit 1; }

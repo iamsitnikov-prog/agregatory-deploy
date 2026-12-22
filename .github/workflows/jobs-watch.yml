@@ -1,0 +1,54 @@
+name: Сторож задач (сообщает, если задача молчит)
+
+# С 22.12.2026. Раз в день около 12:37 МСК (будит хостинг api/tick.php) проверяет, что регулярные
+# задачи сайта действительно отработали: и на GitHub, и задачи Claude (по отметкам в ветке seo-log).
+# Если какая то молчит, пишет Юрию в личку от @Claudesitnikov_bot каждый день, пока не починят.
+# Причина: 21.11 задачи Claude выключились при переносе проекта, и месяц этого никто не видел.
+
+on:
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Прислать пробное сообщение"
+        type: boolean
+        default: false
+  schedule:
+    - cron: '17 11 * * *'   # запасной запуск
+
+permissions:
+  contents: read
+  actions: write   # чтение запусков и чтобы GitHub не выключил расписание через 60 дней
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Уже проверяли сегодня?
+        id: dup
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          today=$(date -u +%F)
+          n=$(gh api "repos/${{ github.repository }}/actions/workflows/jobs-watch.yml/runs?per_page=10&status=success&created=$today" --jq '.total_count')
+          [ "${n:-0}" = 0 ] || echo "skip=1" >> "$GITHUB_OUTPUT"
+      - name: Проверяю задачи
+        if: steps.dup.outputs.skip != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BOT: ${{ secrets.CLAUDE_BOT_TOKEN }}
+          TEST: ${{ inputs.test }}
+        run: |
+          git fetch -q --depth 1 origin seo-log && git worktree add -q --detach log FETCH_HEAD
+          python3 scripts/jobs-watch.py log msg.txt
+          if [ "${TEST:-false}" = "true" ] && [ ! -s msg.txt ]; then
+            echo "Сторож задач agregatory.pro работает: сейчас все задачи отработали вовремя. Дальше он напишет, только если какая то замолчит." > msg.txt
+          fi
+          [ -s msg.txt ] || exit 0
+          r=$(curl -sS -m 30 "https://api.telegram.org/bot${BOT}/sendMessage" --data-urlencode chat_id=979925834 --data-urlencode "text@msg.txt")
+          echo "$r" | grep -q '"ok":true' && echo "::notice::отправлено Юрию" || { echo "::error::Telegram не принял: $r"; exit 1; }
+      - name: Не даём GitHub выключить расписание
+        if: always()
+        uses: liskin/gh-workflow-keepalive@v1
