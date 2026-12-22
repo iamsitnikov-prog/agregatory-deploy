@@ -23,6 +23,8 @@ GITHUB = [
     ('positions.yml', 'позиции в Яндексе', 24 * 8),
     ('report.yml', 'выгрузка заявок', 24 * 8),
 ]
+# START: с какого момента считать, если отметки ещё не было (задачи включены заново 22.12.2026)
+START = dt.datetime(2026, 12, 18, 9, 13, tzinfo=dt.timezone.utc)
 CLAUDE = [
     ('google-index', 'отправка страниц в Google (задача Claude)', 50),
     ('yandex-business', 'публикация в Яндекс Бизнесе (задача Claude)', 24 * 7 + 6),
@@ -58,7 +60,7 @@ for wf, name, limit in GITHUB:
         bad.append(f'• {name}: не смог проверить ({ex})')
 for key, name, limit in CLAUDE:
     t = hb.get(key)
-    check(name, dt.datetime.fromisoformat(t.replace('Z', '+00:00')) if t else None, limit)
+    check(name, dt.datetime.fromisoformat(t.replace('Z', '+00:00')) if t else START, limit)
 
 if bad:
     text = '⚠️ Не отработали задачи по сайту agregatory.pro:\n' + '\n'.join(bad) + '\n\nПерешлите это Claude в проект «САЙТ», он починит.'
