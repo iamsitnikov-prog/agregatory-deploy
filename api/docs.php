@@ -117,6 +117,79 @@ if ($a === 'pins' && $method === 'GET') {
     out(200, ['users' => array_map(fn($u) => ['id' => $u['id'], 'name' => $u['name'], 'own' => !empty($pins[$u['id']]['hash']), 'tpl' => tpl_key($u['id']) !== '', 'at' => $pins[$u['id']]['at'] ?? ''], DOCS_USERS)]);
 }
 
+// Юрий ставит новый шаблон договора (ИП или ООО) из кабинета. Файл шифруется ключом каждого кабинета,
+// прежний шаблон остаётся рядом как копия (.bak-дата), чтобы можно было вернуть.
+function tpl_targets($name) {
+    $r = [];
+    foreach (DOCS_USERS as $u) {
+        $f = tpl_dir($u['id']) . '/' . $name . '.docx.enc';
+        if (tpl_key($u['id']) !== '' && is_file($f)) $r[$u['id']] = $f;
+    }
+    return $r;
+}
+if ($a === 'tplput' && $method === 'POST') {
+    auth();
+    if (empty($USER['admin'])) out(403, ['error' => 'Нет доступа']);
+    $name = (string)($_POST['name'] ?? '');
+    if (!in_array($name, ['ip', 'ooo'], true)) out(400, ['error' => 'Неизвестный шаблон']);
+    $file = $_FILES['file'] ?? null;
+    if (!$file || $file['error'] !== UPLOAD_ERR_OK || $file['size'] > 5_000_000) out(400, ['error' => 'Нет файла шаблона']);
+    $plain = (string)file_get_contents($file['tmp_name']);
+    if (substr($plain, 0, 2) !== 'PK' || strpos($plain, 'word/document.xml') === false) out(400, ['error' => 'Это не файл Word (.docx)']);
+    $targets = tpl_targets($name);
+    if (!$targets) out(409, ['error' => 'Шаблоны ещё не переехали в закрытую папку']);
+    // сначала шифруем и проверяем для всех кабинетов, потом пишем: либо все, либо никто
+    $ready = [];
+    foreach ($targets as $id => $f) {
+        $enc = tpl_enc($plain, tpl_key($id));
+        if ($enc === false || tpl_dec($enc, tpl_key($id)) !== $plain) out(500, ['error' => 'Не удалось зашифровать шаблон']);
+        $ready[$id] = $enc;
+    }
+    $stamp = date('Ymd-His');
+    foreach ($targets as $id => $f) if (!@copy($f, $f . '.bak-' . $stamp)) out(500, ['error' => 'Не удалось сохранить копию прежнего шаблона']);
+    foreach ($targets as $id => $f) {
+        if (@file_put_contents($f . '.new', $ready[$id], LOCK_EX) === false || !@rename($f . '.new', $f)) out(500, ['error' => 'Не удалось записать шаблон: ' . $id]);
+    }
+    error_log('TPL PUT ' . $name . ' by ' . $USER['id'] . ' -> ' . implode(',', array_keys($targets)));
+    out(200, ['ok' => true, 'name' => $name, 'users' => array_keys($targets), 'backup' => $stamp]);
+}
+// Вернуть прежний шаблон: берётся самая свежая копия, нынешний шаблон тоже сохраняется как копия
+if ($a === 'tplback' && $method === 'POST') {
+    auth();
+    if (empty($USER['admin'])) out(403, ['error' => 'Нет доступа']);
+    $name = (string)($_POST['name'] ?? '');
+    if (!in_array($name, ['ip', 'ooo'], true)) out(400, ['error' => 'Неизвестный шаблон']);
+    $targets = tpl_targets($name);
+    $pairs = [];
+    foreach ($targets as $id => $f) {
+        $baks = glob($f . '.bak-*') ?: [];
+        if (!$baks) out(409, ['error' => 'Прежней копии шаблона нет']);
+        sort($baks);
+        $pairs[$f] = end($baks);
+    }
+    if (!$pairs) out(409, ['error' => 'Прежней копии шаблона нет']);
+    $stamp = date('Ymd-His');
+    foreach ($pairs as $f => $bak) {
+        $cur = $f . '.cur-' . $stamp;
+        if (!@copy($f, $cur) || !@copy($bak, $f)) out(500, ['error' => 'Не удалось вернуть шаблон']);
+        @unlink($bak);
+        @rename($cur, $f . '.bak-' . $stamp);
+    }
+    error_log('TPL BACK ' . $name . ' by ' . $USER['id']);
+    out(200, ['ok' => true, 'name' => $name, 'users' => array_keys($targets)]);
+}
+if ($a === 'tplinfo' && $method === 'GET') {
+    auth();
+    if (empty($USER['admin'])) out(403, ['error' => 'Нет доступа']);
+    $r = [];
+    foreach (['ip', 'ooo'] as $name) {
+        $t = tpl_targets($name);
+        $f = $t ? reset($t) : '';
+        $r[$name] = ['at' => $f ? date('c', filemtime($f)) : '', 'backups' => $f ? count(glob($f . '.bak-*') ?: []) : 0];
+    }
+    out(200, ['tpl' => $r]);
+}
+
 // --- Банк по БИК (открытые данные ЦБ, без пароля) ---------------------------
 // Справочник БИК хостинг сам качает с cbr.ru раз в сутки и хранит в api/data/docs/bik.json.
 function bik_book() {
