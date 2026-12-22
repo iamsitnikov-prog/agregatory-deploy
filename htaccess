@@ -35,6 +35,14 @@ RewriteRule ^(static\d*\.tildacdn\.com|css/fonts-tilda|js/tilda) - [G,L]
 # Переходы на сайты партнёров через наш адрес (считаем клики): /go/starter
 RewriteRule ^go/([a-z0-9-]+)$ /api/go.php?p=$1 [L,QSA]
 
+# Склейка дублей блога (22.12.2026): статьи объединены с основными, старые адреса ведут на них.
+RewriteRule ^blog/raskrutka-restorana-v-yandex-ede/?$ https://agregatory.pro/blog/prodvizhenie-restorana-na-yandex-ede [R=301,L]
+RewriteRule ^blog/yandex-eda-prodvizhenie-restorana-s-nulya/?$ https://agregatory.pro/blog/kak-podklyuchit-restoran-k-yandex-ede [R=301,L]
+RewriteRule ^blog/uslugi-po-prodvizheniyu-servisa-yandex-eda/?$ https://agregatory.pro/blog/agentstvo-po-prodvizheniyu-na-yandex-ede [R=301,L]
+RewriteRule ^blog/shtrafy-po-oferte-kak-osporit/?$ https://agregatory.pro/blog/shtrafy-i-uderzhaniya-yandex-eda [R=301,L]
+RewriteRule ^blog/kak-yandex-eda-uderzhivaet-dengi/?$ https://agregatory.pro/blog/komissiya-i-vyplaty-na-yandex-ede [R=301,L]
+RewriteRule ^blog/redaktsii-oferty-yandex-edy-s-maya/?$ https://agregatory.pro/blog/pravila-i-standarty-yandex-edy [R=301,L]
+
 # --- 1в. Слэш на конце -> адрес без слэша (один канонический адрес) --------
 # на нашем домене сразу на https (Apache за прокси сам подставил бы http)
 RewriteCond %{HTTP_HOST} ^(www\.)?agregatory\.pro$ [NC]
