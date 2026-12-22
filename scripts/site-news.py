@@ -68,6 +68,14 @@ if changes:
     lines.append('<blockquote>' + '\n'.join(f'▫️ {c}' for c in shown)
                  + (f'\n<i>и ещё {len(changes) - 12}</i>' if len(changes) > 12 else '') + '</blockquote>')
     lines.append('')
+# Статьи блога, которые вышли сегодня: отдельной строкой и первой (просьба Юрия 22.12.2026).
+posts = [x for x in added if '/blog/' in x[0]]
+added = [x for x in added if '/blog/' not in x[0]]
+if posts:
+    lines[0] = f'📰 <b>В блоге вышла статья</b>  ·  <i>{when}</i>' if not changes and not added else lines[0]
+    blk = ['📰 <b>Новая статья в блоге</b>'] if (changes or added) else []
+    blk += [f'▫️ <a href="{url}">{t}</a>' for url, t in posts[:10]] + ['']
+    lines[2:2] = blk
 if added:
     lines.append('🆕 <b>Новые страницы</b>')
     for url, t in added[:10]:
