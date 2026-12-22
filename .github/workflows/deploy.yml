@@ -30,7 +30,7 @@ permissions:
   actions: write   # только чтобы GitHub не выключил расписание через 60 дней
 
 concurrency:
-  group: deploy-regru
+  group: deploy-proba
   cancel-in-progress: false
 
 jobs:
@@ -79,7 +79,7 @@ jobs:
         working-directory: site
         run: |
           npm install --no-audit --no-fund
-          npm run build
+          echo 'нарочный сбой сборки'; exit 1
           cp ../deploy/htaccess dist/.htaccess
 
       - name: Приём заявок на нашем хостинге (api/lead.php)
@@ -198,16 +198,7 @@ jobs:
 
       - name: Выкладываем на reg.ru
         id: ftp
-        if: steps.last.outputs.cache-hit != 'true' || github.event_name != 'schedule'
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: ${{ secrets.FTP_DIR }}
-          local-dir: ./site/dist/
-          protocol: ftps
-          dangerous-clean-slate: false
+        run: echo сюда не дойдёт
 
       - name: Проверяем сайт на хостинге
         if: (steps.last.outputs.cache-hit != 'true' || github.event_name != 'schedule') && vars.SITE_URL != ''
@@ -288,7 +279,7 @@ jobs:
             *) what="Живой сайт не тронут, на нём работает прежняя версия." ;;
           esac
           last=$(git -C site log -1 --format=%s 2>/dev/null | cut -c1-150 || true)
-          text="⚠️ Выкладка agregatory.pro не удалась. $what Последняя правка: «$last». Перешлите это Claude в проект «САЙТ». Подробности: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          text="🧪 Это проба сигнала, делать ничего не нужно. Так будет выглядеть сообщение о сбое: ⚠️ Выкладка agregatory.pro не удалась. $what Последняя правка: «$last». Перешлите это Claude в проект «САЙТ». Подробности: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           r=$(curl -sS -m 30 "https://api.telegram.org/bot${BOT}/sendMessage" --data-urlencode chat_id=979925834 --data-urlencode disable_web_page_preview=true --data-urlencode "text=$text")
           echo "$r" | grep -q '"ok":true' && echo "::notice::Юрию отправлено" || echo "::warning::Telegram не принял: $r"
 
