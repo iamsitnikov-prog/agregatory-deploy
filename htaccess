@@ -42,6 +42,9 @@ RewriteRule ^blog/uslugi-po-prodvizheniyu-servisa-yandex-eda/?$ https://agregato
 RewriteRule ^blog/shtrafy-po-oferte-kak-osporit/?$ https://agregatory.pro/blog/shtrafy-i-uderzhaniya-yandex-eda [R=301,L]
 RewriteRule ^blog/kak-yandex-eda-uderzhivaet-dengi/?$ https://agregatory.pro/blog/komissiya-i-vyplaty-na-yandex-ede [R=301,L]
 RewriteRule ^blog/redaktsii-oferty-yandex-edy-s-maya/?$ https://agregatory.pro/blog/pravila-i-standarty-yandex-edy [R=301,L]
+# Склейка 23.12.2026: быстрый старт вошёл в план первого месяца, «продвижение на Яндекс Доставке» в статью о продвижении доставки.
+RewriteRule ^blog/bystryy-start-4-shaga/?$ https://agregatory.pro/blog/pervyy-mesyats-na-yandex-ede [R=301,L]
+RewriteRule ^blog/prodvizhenie-na-yandex-dostavke/?$ https://agregatory.pro/blog/prodvizhenie-dostavki-na-yandex-ede [R=301,L]
 
 # --- 1в. Слэш на конце -> адрес без слэша (один канонический адрес) --------
 # на нашем домене сразу на https (Apache за прокси сам подставил бы http)
