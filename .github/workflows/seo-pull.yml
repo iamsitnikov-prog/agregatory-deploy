@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   pull:
@@ -16,11 +16,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Выгружаю
-        run: |
-          python3 tools/seo-pull.py /tmp/seo | tee /tmp/log.txt
-          while IFS= read -r l; do echo "::notice::$l"; done < /tmp/log.txt
-      - name: Кладу в ветку seo-data
-        run: |
-          git config user.name "seo-pull"; git config user.email "seo-pull@users.noreply.github.com"
-          git checkout --orphan seo-data && git rm -rqf . && cp /tmp/seo/*.json . && git add *.json
-          git commit -qm "Данные для позиций $(date -u +%F)" && git push -qf origin seo-data
+        run: python3 tools/seo-drop.py /tmp/seo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seo-drop
+          path: /tmp/seo
+          retention-days: 7
