@@ -76,10 +76,12 @@ def split(rs, i):
     return [sum(x < 3.5 for x in p), sum(3.5 <= x < 10.5 for x in p), sum(x >= 10.5 for x in p)]
 
 
-kr = [T[k] for k in keys if k in T]
+seen = [T[k] for k in keys if k in T and T[k][4] is not None]
+# сравниваем только запросы, которые показывались в обе недели: иначе запрос без показов выглядит как потеря места
+kr = [r for r in seen if r[7] is not None]
 now, was = split(kr, 4), split(kr, 7)
 si = lambda i: int(sum(r[i] for r in table))
-moves = [r for r in table if r[4] is not None and r[7] is not None and min(r[2], r[5]) >= 5 and abs(r[4] - r[7]) >= 1.5]
+moves = [r for r in table if r[4] is not None and r[7] is not None and min(r[2], r[5]) >= 5 and min(r[4], r[7]) <= 15 and abs(r[4] - r[7]) >= 1.5]
 up = sorted([r for r in moves if r[4] < r[7]], key=lambda r: -r[2])[:5]
 down = sorted([r for r in moves if r[4] > r[7]], key=lambda r: -r[2])[:5]
 ru = lambda v: f'{v:.1f}'.replace('.', ',').replace(',0', '')
@@ -87,7 +89,7 @@ line = lambda r: f'• {r[0]}: было {ru(r[7])}, стало {ru(r[4])}'
 d = lambda s: dt.date.fromisoformat(s).strftime('%d.%m')
 text = [f'📈 Позиции сайта в Яндексе за {d(min(week))}–{d(max(week))}', '',
         f'Показы: {si(2)} (неделей раньше {si(5)})', f'Клики: {si(3)} (неделей раньше {si(6)})', '',
-        f'Ключевые запросы, показы были по {len(kr)} из {len(keys)}:',
+        f'Ключевые запросы: за неделю показывались {len(seen)} из {len(keys)}, сравнить можно {len(kr)}:',
         f'места 1–3: {now[0]} (было {was[0]})', f'места 4–10: {now[1]} (было {was[1]})', f'ниже 10: {now[2]} (было {was[2]})']
 if up:
     text += ['', 'Выросли:'] + [line(r) for r in up]
@@ -100,5 +102,5 @@ with open(hp, 'a', encoding='utf-8', newline='') as f:
     w = csv.writer(f)
     if new:
         w.writerow(['date', 'from', 'to', 'shows', 'clicks', 'key_seen', 'key_top3', 'key_4_10', 'key_below10'])
-    w.writerow([today, min(week), max(week), si(2), si(3), len(kr), *now])
+    w.writerow([today, min(week), max(week), si(2), si(3), len(seen), *split(seen, 4)])
 print('\n'.join(text))
