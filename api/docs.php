@@ -119,14 +119,6 @@ if ($a === 'pins' && $method === 'GET') {
 
 // Юрий ставит новый шаблон договора (ИП или ООО) из кабинета. Файл шифруется ключом каждого кабинета,
 // прежний шаблон остаётся рядом как копия (.bak-дата), чтобы можно было вернуть.
-function tpl_targets($name) {
-    $r = [];
-    foreach (DOCS_USERS as $u) {
-        $f = tpl_dir($u['id']) . '/' . $name . '.docx.enc';
-        if (tpl_key($u['id']) !== '' && is_file($f)) $r[$u['id']] = $f;
-    }
-    return $r;
-}
 if ($a === 'tplput' && $method === 'POST') {
     auth();
     if (empty($USER['admin'])) out(403, ['error' => 'Нет доступа']);
@@ -135,23 +127,10 @@ if ($a === 'tplput' && $method === 'POST') {
     $file = $_FILES['file'] ?? null;
     if (!$file || $file['error'] !== UPLOAD_ERR_OK || $file['size'] > 5_000_000) out(400, ['error' => 'Нет файла шаблона']);
     $plain = (string)file_get_contents($file['tmp_name']);
-    if (substr($plain, 0, 2) !== 'PK' || strpos($plain, 'word/document.xml') === false) out(400, ['error' => 'Это не файл Word (.docx)']);
-    $targets = tpl_targets($name);
-    if (!$targets) out(409, ['error' => 'Шаблоны ещё не переехали в закрытую папку']);
-    // сначала шифруем и проверяем для всех кабинетов, потом пишем: либо все, либо никто
-    $ready = [];
-    foreach ($targets as $id => $f) {
-        $enc = tpl_enc($plain, tpl_key($id));
-        if ($enc === false || tpl_dec($enc, tpl_key($id)) !== $plain) out(500, ['error' => 'Не удалось зашифровать шаблон']);
-        $ready[$id] = $enc;
-    }
-    $stamp = date('Ymd-His');
-    foreach ($targets as $id => $f) if (!@copy($f, $f . '.bak-' . $stamp)) out(500, ['error' => 'Не удалось сохранить копию прежнего шаблона']);
-    foreach ($targets as $id => $f) {
-        if (@file_put_contents($f . '.new', $ready[$id], LOCK_EX) === false || !@rename($f . '.new', $f)) out(500, ['error' => 'Не удалось записать шаблон: ' . $id]);
-    }
-    error_log('TPL PUT ' . $name . ' by ' . $USER['id'] . ' -> ' . implode(',', array_keys($targets)));
-    out(200, ['ok' => true, 'name' => $name, 'users' => array_keys($targets), 'backup' => $stamp]);
+    $r = tpl_put_all($name, $plain);
+    if (!is_array($r)) out(400, ['error' => $r]);
+    error_log('TPL PUT ' . $name . ' by ' . $USER['id'] . ' -> ' . implode(',', $r['users']));
+    out(200, ['ok' => true, 'name' => $name, 'users' => $r['users'], 'backup' => $r['backup']]);
 }
 // Вернуть прежний шаблон: берётся самая свежая копия, нынешний шаблон тоже сохраняется как копия
 if ($a === 'tplback' && $method === 'POST') {
@@ -177,6 +156,15 @@ if ($a === 'tplback' && $method === 'POST') {
     }
     error_log('TPL BACK ' . $name . ' by ' . $USER['id']);
     out(200, ['ok' => true, 'name' => $name, 'users' => array_keys($targets)]);
+}
+// Открытый ключ хостинга для шаблонов, которые приезжают с выкладкой (сам ключ не секрет, им можно только зашифровать)
+if ($a === 'tplpub' && $method === 'GET') {
+    $pub = tpl_box_public();
+    if ($pub === '') out(500, ['error' => 'Ключ не создан']);
+    $st = @json_decode((string)@file_get_contents(__DIR__ . '/data/docs/tpl-installed.json'), true) ?: [];
+    $done = [];
+    foreach ($st as $n => $v) $done[$n] = ['sha' => substr((string)($v['sha'] ?? ''), 0, 16), 'at' => $v['at'] ?? '', 'ok' => empty($v['error'])];
+    out(200, ['pub' => $pub, 'installed' => $done]);
 }
 if ($a === 'tplinfo' && $method === 'GET') {
     auth();

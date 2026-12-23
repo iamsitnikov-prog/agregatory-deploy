@@ -111,6 +111,8 @@ jobs:
           # Будильник: cron хостинга раз в 30 минут запускает задачи на GitHub (с 8.11.2026)
           cp deploy/api/tick.php deploy/api/tg-bot.php deploy/api/tg-hook.php site/dist/api/
           # Шаблоны договоров с 12.11.2026 лежат только в закрытой папке хостинга (api/data/docs/tpl), в выкладке их нет
+          # Новый шаблон приезжает зашифрованным открытым ключом хостинга (api/tpl-new/*.docx.box), будильник хостинга ставит его в кабинеты
+          if [ -d deploy/api/tpl-new ]; then mkdir -p site/dist/api/tpl-new && cp deploy/api/tpl-new/*.docx.box site/dist/api/tpl-new/ 2>/dev/null || true; fi
           php -r 'echo "<?php\nreturn " . var_export([
             "tg_token" => getenv("TG_BOT_TOKEN") ?: "",
             "tg_chat"  => "-5022978987",  // с 8.11.2026 по решению Юрия: заявки, оплаты, договоры, выгрузка и CRM только в рабочую группу
