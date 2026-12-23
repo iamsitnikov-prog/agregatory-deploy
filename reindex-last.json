@@ -1,9 +1,8 @@
 {
- "date": "2026-12-22",
- "pages": 337,
- "in_yandex": 309,
+ "date": "2026-12-23",
+ "pages": 338,
+ "in_yandex": 310,
  "missing": [
-  "https://agregatory.pro/blog/bystryy-start-4-shaga",
   "https://agregatory.pro/blog/chek-listy-dlya-kuhni-restorana",
   "https://agregatory.pro/blog/kak-rabotat-s-otzyvami-v-dostavke",
   "https://agregatory.pro/blog/market-delivery-dlya-restorana",
@@ -30,9 +29,10 @@
   "https://agregatory.pro/slovar/vremya-prinyatiya",
   "https://agregatory.pro/testy/dokumenty",
   "https://agregatory.pro/testy/ekonomika",
-  "https://agregatory.pro/testy/kabinet"
+  "https://agregatory.pro/testy/kabinet",
+  "https://agregatory.pro/uslugi/proektnaya-rabota"
  ],
- "queue": 233,
- "sent": 0,
+ "queue": 323,
+ "sent": 140,
  "errors": 0
 }
