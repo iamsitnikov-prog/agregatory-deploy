@@ -53,6 +53,11 @@ try {
         file_put_contents(__DIR__ . '/data/tick.log', $line . "\n", FILE_APPEND);
         echo $line . "\n";
     }
+    // Новые шаблоны договора, приехавшие с выкладкой (api/tpl-new/), ставим во все кабинеты
+    foreach (tpl_install_incoming() as $x) {
+        file_put_contents(__DIR__ . '/data/tick.log', date('c') . ' ' . $x . "\n", FILE_APPEND);
+        echo $x . "\n";
+    }
 } catch (Throwable $e) {
     echo 'шаблоны: ' . $e->getMessage() . "\n";
 }

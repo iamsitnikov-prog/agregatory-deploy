@@ -96,6 +96,88 @@ function tpl_migrate($u, $oldKey) {
     $keys[$u['id']] = ['k' => $k, 'at' => date('c'), 'files' => array_keys($out)];
     return @file_put_contents(tpl_keys_file(), json_encode($keys, JSON_UNESCAPED_UNICODE), LOCK_EX) !== false;
 }
+// --- Замена шаблона договора -------------------------------------------------
+// Кабинеты, у которых есть шаблон с таким именем (ip, ooo) в закрытой папке
+function tpl_targets($name) {
+    $r = [];
+    foreach (DOCS_USERS as $u) {
+        $f = tpl_dir($u['id']) . '/' . $name . '.docx.enc';
+        if (tpl_key($u['id']) !== '' && is_file($f)) $r[$u['id']] = $f;
+    }
+    return $r;
+}
+// Ставит новый шаблон во все кабинеты: шифрует ключом каждого, прежний оставляет рядом как копию (.bak-дата).
+// Сначала шифрует и проверяет для всех, потом пишет: либо все, либо никто. Возвращает ['users'=>…, 'backup'=>…] или строку с ошибкой.
+function tpl_put_all($name, $plain) {
+    if (!in_array($name, ['ip', 'ooo'], true)) return 'Неизвестный шаблон';
+    if (substr($plain, 0, 2) !== 'PK' || strpos($plain, 'word/document.xml') === false) return 'Это не файл Word (.docx)';
+    $targets = tpl_targets($name);
+    if (!$targets) return 'Шаблоны ещё не переехали в закрытую папку';
+    $ready = [];
+    foreach ($targets as $id => $f) {
+        $enc = tpl_enc($plain, tpl_key($id));
+        if ($enc === false || tpl_dec($enc, tpl_key($id)) !== $plain) return 'Не удалось зашифровать шаблон';
+        $ready[$id] = $enc;
+    }
+    $stamp = date('Ymd-His');
+    foreach ($targets as $id => $f) if (!@copy($f, $f . '.bak-' . $stamp)) return 'Не удалось сохранить копию прежнего шаблона';
+    foreach ($targets as $id => $f) {
+        if (@file_put_contents($f . '.new', $ready[$id], LOCK_EX) === false || !@rename($f . '.new', $f)) return 'Не удалось записать шаблон: ' . $id;
+    }
+    return ['users' => array_keys($targets), 'backup' => $stamp];
+}
+// Новый шаблон приезжает с выкладкой (api/tpl-new/ip.docx.box, ooo.docx.box). Репозиторий выкладки открытый,
+// поэтому файл зашифрован открытым ключом хостинга: расшифровать его может только сам хостинг.
+// Пара ключей создаётся здесь же один раз, закрытый ключ лежит только в api/data/docs/ и никуда не уходит.
+function tpl_box_key_file() { return __DIR__ . '/data/docs/tpl-box.pem'; }
+function tpl_box_public() {
+    $f = tpl_box_key_file();
+    if (!is_file($f)) {
+        $res = @openssl_pkey_new(['private_key_bits' => 3072, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+        if (!$res || !@openssl_pkey_export($res, $pem)) return '';
+        if (!is_dir(dirname($f))) @mkdir(dirname($f), 0750, true);
+        if (@file_put_contents($f, $pem, LOCK_EX) === false) return '';
+        @chmod($f, 0600);
+    }
+    $key = @openssl_pkey_get_private((string)@file_get_contents($f));
+    $d = $key ? openssl_pkey_get_details($key) : null;
+    return (string)($d['key'] ?? '');
+}
+// Формат: 'AGB1' | длина ключа 2 байта | ключ AES, зашифрованный RSA-OAEP | nonce 12 байт | шифртекст | тег 16 байт
+function tpl_box_open($raw) {
+    if (strlen($raw) < 64 || substr($raw, 0, 4) !== 'AGB1') return false;
+    $n = unpack('n', substr($raw, 4, 2))[1];
+    $priv = @openssl_pkey_get_private((string)@file_get_contents(tpl_box_key_file()));
+    if (!$priv || !@openssl_private_decrypt(substr($raw, 6, $n), $k, $priv, OPENSSL_PKCS1_OAEP_PADDING) || strlen($k) !== 32) return false;
+    $rest = substr($raw, 6 + $n);
+    return openssl_decrypt(substr($rest, 12, -16), 'aes-256-gcm', $k, OPENSSL_RAW_DATA, substr($rest, 0, 12), substr($rest, -16), 'agregatory-tpl-box');
+}
+// Ставит приехавшие шаблоны. Каждый файл ставится один раз (по отпечатку), поэтому «вернуть прежний» в кабинете не затирается.
+function tpl_install_incoming() {
+    $log = [];
+    $stateFile = __DIR__ . '/data/docs/tpl-installed.json';
+    $state = @json_decode((string)@file_get_contents($stateFile), true) ?: [];
+    foreach (['ip', 'ooo'] as $name) {
+        $f = __DIR__ . '/tpl-new/' . $name . '.docx.box';
+        if (!is_file($f)) continue;
+        $raw = (string)file_get_contents($f);
+        $sha = hash('sha256', $raw);
+        if (($state[$name]['sha'] ?? '') === $sha) continue;
+        if (!tpl_targets($name)) continue; // шаблоны ещё не переехали: попробуем в следующий раз
+        $plain = tpl_box_open($raw);
+        $r = $plain === false ? 'не удалось расшифровать приехавший файл' : tpl_put_all($name, $plain);
+        if (is_array($r)) {
+            $state[$name] = ['sha' => $sha, 'at' => date('c'), 'users' => $r['users'], 'backup' => $r['backup']];
+            $log[] = 'шаблон ' . $name . ' обновлён: ' . implode(', ', $r['users']);
+        } else {
+            // ошибку запоминаем, чтобы не пробовать каждые полчаса один и тот же негодный файл
+            $state[$name] = ['sha' => $sha, 'at' => date('c'), 'error' => $r];
+            $log[] = 'шаблон ' . $name . ' НЕ обновлён: ' . $r;
+        }
+        @file_put_contents($stateFile, json_encode($state, JSON_UNESCAPED_UNICODE), LOCK_EX);
+    }
+    return $log;
+}
 // Для тех, у кого свой пин-код уже есть, прежний ключ шаблонов лежит на хостинге: перекладываем без входа.
 function tpl_migrate_known() {
     $pins = pins_read(); $done = [];
