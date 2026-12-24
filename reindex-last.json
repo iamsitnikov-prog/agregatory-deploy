@@ -1,10 +1,11 @@
 {
- "date": "2026-12-23",
- "pages": 338,
+ "date": "2026-12-24",
+ "pages": 339,
  "in_yandex": 310,
  "missing": [
   "https://agregatory.pro/blog/chek-listy-dlya-kuhni-restorana",
   "https://agregatory.pro/blog/kak-rabotat-s-otzyvami-v-dostavke",
+  "https://agregatory.pro/blog/kuper-lichnyy-kabinet-partnera",
   "https://agregatory.pro/blog/market-delivery-dlya-restorana",
   "https://agregatory.pro/blog/otmeny-bez-ogranicheniya-dostupa",
   "https://agregatory.pro/blog/programma-dlya-dostavki-edy",
@@ -32,7 +33,7 @@
   "https://agregatory.pro/testy/kabinet",
   "https://agregatory.pro/uslugi/proektnaya-rabota"
  ],
- "queue": 183,
- "sent": 0,
+ "queue": 227,
+ "sent": 140,
  "errors": 0
 }
