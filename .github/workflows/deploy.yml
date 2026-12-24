@@ -251,12 +251,31 @@ jobs:
         env:
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
         run: |
+          # Отправка с повторами. Если Telegram так и не ответил, текст остаётся в .pagestate/unsent.html
+          # и уходит при следующей выкладке (24.12.2026 сообщение о статье потерялось из-за обрыва связи).
+          send() {
+            r=$(curl -sS -m 30 --retry 4 --retry-all-errors --retry-delay 5 "https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage" \
+                 --data-urlencode chat_id=-5022978987 --data-urlencode parse_mode=HTML \
+                 --data-urlencode disable_web_page_preview=true --data-urlencode "text@$1" || true)
+            echo "$r" | grep -q '"ok":true'
+          }
+          mkdir -p .pagestate
+          if [ -n "$TG_BOT_TOKEN" ]; then
+            if [ -s .pagestate/unsent.html ]; then
+              send .pagestate/unsent.html && rm -f .pagestate/unsent.html && echo "::notice::в группу отправлено отложенное сообщение" || echo "::warning::отложенное сообщение снова не ушло"
+            fi
+            # Разовая досылка вручную: файл deploy/scripts/resend-once.html уходит один раз (по отпечатку).
+            f=deploy/scripts/resend-once.html
+            if [ -s "$f" ]; then
+              h=$(sha1sum "$f" | cut -c1-12)
+              if ! grep -qs "$h" .pagestate/resent.txt; then
+                send "$f" && echo "$h" >> .pagestate/resent.txt && echo "::notice::в группу отправлена досылка" || echo "::warning::досылка не ушла"
+              fi
+            fi
+          fi
           python3 deploy/scripts/site-news.py site site/dist .pagestate news.html
           if [ -s news.html ] && [ -n "$TG_BOT_TOKEN" ]; then
-            r=$(curl -sS -m 30 "https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage" \
-                 --data-urlencode chat_id=-5022978987 --data-urlencode parse_mode=HTML \
-                 --data-urlencode disable_web_page_preview=true --data-urlencode "text@news.html")
-            echo "$r" | grep -q '"ok":true' && echo "::notice::в группу отправлено" || echo "::warning::Telegram не принял: $r"
+            if send news.html; then echo "::notice::в группу отправлено"; else cp news.html .pagestate/unsent.html; echo "::warning::Telegram не принял, отправим при следующей выкладке: $r"; fi
           fi
 
       - name: Сохраняем отпечатки страниц
