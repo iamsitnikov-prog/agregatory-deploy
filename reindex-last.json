@@ -1,5 +1,5 @@
 {
- "date": "2026-12-24",
+ "date": "2026-12-25",
  "pages": 339,
  "in_yandex": 310,
  "missing": [
@@ -33,7 +33,7 @@
   "https://agregatory.pro/testy/kabinet",
   "https://agregatory.pro/uslugi/proektnaya-rabota"
  ],
- "queue": 87,
- "sent": 0,
+ "queue": 92,
+ "sent": 92,
  "errors": 0
 }

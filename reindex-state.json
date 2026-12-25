@@ -532,12 +532,12 @@
 "sent": "2026-12-23"
 },
 "https://agregatory.pro/kalkulyatory": {
-"lastmod": "2026-12-24",
-"sent": "2026-12-24"
+"lastmod": "2026-12-25",
+"sent": "2026-12-25"
 },
 "https://agregatory.pro/kalkulyatory/drr": {
-"lastmod": "2026-12-24",
-"sent": "2026-12-24"
+"lastmod": "2026-12-25",
+"sent": "2026-12-25"
 },
 "https://agregatory.pro/kalkulyatory/konstruktory-dostavki": {
 "lastmod": "2026-12-22",
@@ -548,16 +548,16 @@
 "sent": "2026-12-23"
 },
 "https://agregatory.pro/kalkulyatory/nds": {
-"lastmod": "2026-12-24",
-"sent": "2026-12-24"
+"lastmod": "2026-12-25",
+"sent": "2026-12-25"
 },
 "https://agregatory.pro/kalkulyatory/okupaemost": {
-"lastmod": "2026-12-24",
-"sent": "2026-12-24"
+"lastmod": "2026-12-25",
+"sent": "2026-12-25"
 },
 "https://agregatory.pro/kalkulyatory/rentabelnost-zakaza": {
-"lastmod": "2026-12-24",
-"sent": "2026-12-24"
+"lastmod": "2026-12-25",
+"sent": "2026-12-25"
 },
 "https://agregatory.pro/keysy": {
 "lastmod": "2026-12-22",
@@ -979,21 +979,277 @@
 "lastmod": "2026-12-22",
 "sent": "2026-12-24"
 },
+"https://agregatory.pro/slovar/otzyvy": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/pakkost": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/partner": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/peremennye-rashody": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/plan-fakt": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/platformennaya-ekonomika": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/plomba": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/pnl": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/podarok-k-zakazu": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/pokazy": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/porog-nds": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/postoyannye-rashody": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/povtornye-zakazy": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
 "https://agregatory.pro/slovar/prajm-kost": {
 "lastmod": "2026-12-22",
 "sent": "2026-12-23"
+},
+"https://agregatory.pro/slovar/pretenziya": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/programma-loyalnosti": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/promo-aktsii": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/promokod": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/push-rassylka": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/ranzhirovanie": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/rejting": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/rentabelnost": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/retention": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/rfm-segmentaciya": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/roas": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/roi": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/romi": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/samovyvoz": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
 },
 "https://agregatory.pro/slovar/sborka": {
 "lastmod": "2026-12-22",
 "sent": "2026-12-23"
 },
+"https://agregatory.pro/slovar/sebestoimost": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/seo": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/sezonnost": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/skvoznaya-analitika": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/skvoznaya-konversiya": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/sla": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/spyashchie-klienty": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/srednee-vremya-dostavki": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/srednij-chek": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/srok-okupaemosti": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/stavka-na-aukcione": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/stoimost-dostavki": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/stoimost-kurera": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/stop-list": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
 "https://agregatory.pro/slovar/storonnyaya-logistika": {
 "lastmod": "2026-12-22",
 "sent": "2026-12-23"
 },
+"https://agregatory.pro/slovar/svoi-kurery": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/svoya-dostavka": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/tajnyj-gost": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/termosumka": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/tochka-bezubytochnosti": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/ttk": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/uderzhaniya": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/upakovka": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/usn-dohody": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/utm-metki": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/valovaya-marzha": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/valovaya-pribyl": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/veb-analitika": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/vremya-prigotovleniya": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
 "https://agregatory.pro/slovar/vremya-prinyatiya": {
 "lastmod": "2026-12-22",
 "sent": "2026-12-23"
+},
+"https://agregatory.pro/slovar/vyhod": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/vyruchka-k-vyplate": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/yoy": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/yunit-ekonomika": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/zagruzka-kuhni": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/slovar/zona-dostavki": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/sravnenie-agregatorov": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/testy": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/testy/audit": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
 },
 "https://agregatory.pro/testy/dokumenty": {
 "lastmod": "2026-12-22",
@@ -1007,8 +1263,100 @@
 "lastmod": "2026-12-22",
 "sent": "2026-12-23"
 },
+"https://agregatory.pro/testy/kachestvo": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/testy/mini/foto-tegi-moderaciya": {
+"lastmod": "2026-11-30",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/testy/mini/novogodniy-period": {
+"lastmod": "2026-12-07",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/testy/mini/shtrafy-i-uderzhaniya": {
+"lastmod": "2026-11-23",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/uslugi": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/uslugi/analitika-i-otchetnost": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/uslugi/audit-kabineta": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/uslugi/fotokontent-dlya-menyu": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/uslugi/konsultatsiya-restoratora": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/uslugi/moderatsiya-blyud": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/uslugi/nastroyka-aktsiy": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/uslugi/nastroyka-vendora": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/uslugi/obuchenie-personala": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/uslugi/podklyuchenie-k-yandex-ede": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/uslugi/podklyuchenie-samovyvoza": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/uslugi/povyshenie-reytinga": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
 "https://agregatory.pro/uslugi/proektnaya-rabota": {
 "lastmod": "2026-12-22",
 "sent": "2026-12-23"
+},
+"https://agregatory.pro/uslugi/rabota-s-otmenami": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/uslugi/shtrafy-i-uderzhaniya": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/uslugi/snizhenie-drr": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/uslugi/sostavlenie-menyu": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/uslugi/spetsialist-po-yandex-ede": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/uslugi/zapusk-seti-restoranov": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
+},
+"https://agregatory.pro/uslugi/zony-i-grafik-dostavki": {
+"lastmod": "2026-12-22",
+"sent": "2026-12-25"
 }
 }
