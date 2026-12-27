@@ -1,6 +1,6 @@
 {
  "date": "2026-12-27",
- "pages": 341,
+ "pages": 342,
  "in_yandex": 311,
  "missing": [
   "https://agregatory.pro/blog/audit-restorana",
@@ -8,6 +8,7 @@
   "https://agregatory.pro/blog/chek-listy-dlya-kuhni-restorana",
   "https://agregatory.pro/blog/kak-rabotat-s-otzyvami-v-dostavke",
   "https://agregatory.pro/blog/kuper-lichnyy-kabinet-partnera",
+  "https://agregatory.pro/blog/obrabotka-foto-blyud-neyrosetyu",
   "https://agregatory.pro/blog/otmeny-bez-ogranicheniya-dostupa",
   "https://agregatory.pro/blog/programma-dlya-dostavki-edy",
   "https://agregatory.pro/blog/vyplaty-i-planirovanie-finansov",
@@ -34,7 +35,7 @@
   "https://agregatory.pro/testy/kabinet",
   "https://agregatory.pro/uslugi/proektnaya-rabota"
  ],
- "queue": 15,
- "sent": 15,
+ "queue": 27,
+ "sent": 27,
  "errors": 0
 }
