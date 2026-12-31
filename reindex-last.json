@@ -1,6 +1,6 @@
 {
- "date": "2026-12-30",
- "pages": 346,
+ "date": "2026-12-31",
+ "pages": 347,
  "in_yandex": 339,
  "missing": [
   "https://agregatory.pro/blog/audit-restorana",
@@ -9,9 +9,10 @@
   "https://agregatory.pro/blog/fudkost",
   "https://agregatory.pro/blog/kak-sfotografirovat-blyudo-na-telefon",
   "https://agregatory.pro/blog/kuper-lichnyy-kabinet-partnera",
-  "https://agregatory.pro/blog/nds-v-obshchepite"
+  "https://agregatory.pro/blog/nds-v-obshchepite",
+  "https://agregatory.pro/blog/patent-na-obshchepit"
  ],
- "queue": 0,
- "sent": 0,
+ "queue": 17,
+ "sent": 17,
  "errors": 0
 }
