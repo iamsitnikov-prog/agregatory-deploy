@@ -1,20 +1,15 @@
 {
  "date": "2027-01-02",
  "pages": 349,
- "in_yandex": 339,
+ "in_yandex": 344,
  "missing": [
-  "https://agregatory.pro/blog/audit-restorana",
-  "https://agregatory.pro/blog/biznes-shkola-yandex-edy",
-  "https://agregatory.pro/blog/chibbis-lichnyy-kabinet-partnera",
   "https://agregatory.pro/blog/chto-novogo-v-yandex-ede",
   "https://agregatory.pro/blog/fudkost",
   "https://agregatory.pro/blog/kak-sfotografirovat-blyudo-na-telefon",
-  "https://agregatory.pro/blog/kuper-lichnyy-kabinet-partnera",
-  "https://agregatory.pro/blog/nds-v-obshchepite",
   "https://agregatory.pro/blog/patent-na-obshchepit",
   "https://agregatory.pro/blog/titulnoe-foto-restorana-yandex-eda"
  ],
- "queue": 231,
- "sent": 140,
+ "queue": 91,
+ "sent": 0,
  "errors": 0
 }
